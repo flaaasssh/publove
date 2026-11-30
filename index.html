@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Publove · Find your pint</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light;--ink:#26372a;--cream:#f6f2e8;--paper:#fffcf5;--line:#ded7c6;--gold:#f8cc75}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui}header,main{padding:clamp(1.25rem,4vw,4rem)}header{background:#20372b;color:#fff7e3;padding-block:2rem 3rem}header p{margin:0;color:#f8cc75}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(2.8rem,8vw,6.25rem);line-height:.95;margin:.65rem 0 1rem}header a{color:inherit}main{max-width:1440px;margin:auto}.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.filters button,.staff button{border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:.65rem .9rem;color:inherit;font:inherit;cursor:pointer}.filters [aria-pressed=true],.staff button{background:var(--ink);color:white;border-color:var(--ink)}.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.2rem;align-items:start}.map-panel,.card,.staff{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}.map-panel{position:sticky;top:1rem}.sun{display:flex;align-items:center;gap:1rem;background:#fae7b7;padding:1rem}.sun label{display:block}.sun input{width:100%;accent-color:var(--ink)}.sun div:last-child{flex:1}.compass{display:grid;place-items:center;width:58px;height:58px;border:1px solid #a28145;border-radius:50%;position:relative;font-size:1.8rem}.compass small{position:absolute;top:0;font-size:.65rem}.map{height:460px;background:#e5e9da}.map-message{padding:1rem;margin:0}.list{display:grid;gap:.7rem}.card{padding:1rem;border-left:5px solid #b07832}.card h3{margin:.2rem 0;font:1.55rem Georgia,serif}.meta{font-size:.88rem;color:#555b50}.beer{display:inline-block;background:#f3e1b8;border-radius:1rem;padding:.25rem .55rem;margin:.2rem .25rem .2rem 0;font-size:.85rem}.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.6rem}.seat{border-radius:10px;background:#eae8e0;padding:.6rem;font-size:.84rem}.seat strong,.seat small{display:block}.seat[data-level=plenty]{background:#dcebd6}.seat[data-level=standing]{background:#f9e5af}.seat[data-level=full]{background:#f4d7d1}.staff{padding:1rem;margin-top:1rem}.staff label{display:block;margin:.5rem 0}.staff input,.staff select{font:inherit;max-width:100%;padding:.35rem}a,button,input,select{outline-offset:4px}.leaflet-tooltip{font-weight:700}@media(max-width:770px){.grid{grid-template-columns:1fr}.map-panel{position:static}.map{height:280px}}
+</style></head><body>
+<header><p>Publove · London</p><h1>Find your pint.</h1><div>Pick your beer. Follow the sun. See if there’s a seat.</div></header>
+<main>
+<h2>What are you drinking?</h2><div class="filters" id="filters" aria-label="Beer style"></div>
+<p class="meta" id="data-note"></p>
+<div class="grid"><section class="map-panel" aria-label="London pub map">
+<div class="sun"><div class="compass" aria-hidden="true"><small>N</small><span id="needle">↑</span></div><div><label for="time"><strong id="sun-label"></strong></label><input id="time" type="range" min="0" max="1440" step="1" value="0"><button id="now" type="button">Now</button></div></div>
+<div id="map" class="map"></div><p class="map-message" id="map-error" hidden>Map unavailable. Browse the pub list alongside it.</p>
+</section><section aria-label="Matching pubs"><p id="count" aria-live="polite"></p><div class="list" id="list"></div></section></div>
+<details class="staff" id="staff"><summary>Pub staff · update seating</summary>
+<form id="update"><label>Pub <select id="venue" name="venue"></select></label><label>Area <select name="area"><option value="garden">Garden</option><option value="indoors">Indoors</option></select></label><label>Availability <select name="level"><option value="plenty">Plenty of seats</option><option value="standing">Standing room</option><option value="full">Full</option></select></label><label id="key-label">Staff code <input name="key" type="password" autocomplete="off"></label><button>Post update</button><p id="staff-result" role="status"></p></form></details>
+</main>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>document.addEventListener('DOMContentLoaded', () => {
+const styles = ['Lager', 'IPA / pale ale', 'Cask ale', 'Stout / porter', 'Wheat beer', 'Sour', 'Alcohol-free'];
+const demo = [
+  {id:'riverside',name:'The Riverside Arms',area:'Hammersmith',lat:51.488,lng:-0.232,beer:['Lager','Cask ale','Alcohol-free'],garden:true},
+  {id:'orchard',name:'The Orchard Tavern',area:'Chiswick',lat:51.494,lng:-0.263,beer:['IPA / pale ale','Sour','Wheat beer'],garden:true},
+  {id:'oak',name:'The Golden Oak',area:'Fulham',lat:51.477,lng:-0.207,beer:['Cask ale','Stout / porter','Lager'],garden:false}
+];
+const labels = {plenty:'Plenty of seats',standing:'Standing room',full:'Full'};
+const hour = 3600000;
+const london = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const dayLondon = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
+const $ = id => document.getElementById(id);
+let pubs = demo, updates = {}, demonstration = true, selected = '', liveSun = true, map, markers, serviceLoaded = false;
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function seating(pub, area) {
+  const status = updates[pub.id]?.[area];
+  const age = status ? Date.now() - status.at : Infinity;
+  const current = status && age >= 0 && age < hour && Object.hasOwn(labels,status.level);
+  const box = element('div',area === 'garden' ? 'Garden' : 'Indoors','seat');
+  if (current) box.dataset.level = status.level;
+  box.append(element('strong',current ? labels[status.level] : 'No current update'));
+  if (current) box.append(element('small',(demonstration ? 'Demo · ' : 'Pub update · ') + Math.floor(age / 60000) + 'm ago'));
+  return box;
+}
+
+function render() {
+  const shown = pubs.filter(pub => !selected || pub.beer.includes(selected));
+  $('count').textContent = shown.length ? shown.length + (shown.length === 1 ? ' pub' : ' pubs') : 'No pubs match this beer style.';
+  $('list').replaceChildren();
+  markers?.clearLayers();
+  for (const pub of shown) {
+    const card = element('article','','card');
+    const tags = element('div','');
+    for (const beer of pub.beer) tags.append(element('span',beer,'beer'));
+    if (!pub.beer.length) tags.append(element('span','Beer selection unconfirmed','meta'));
+    const seats = element('div','','seats');
+    seats.append(seating(pub,'indoors'));
+    if (pub.garden) seats.append(seating(pub,'garden'));
+    card.append(element('div',pub.area,'meta'),element('h3',pub.name),element('div','Usually serves','meta'),tags,seats);
+    $('list').append(card);
+    if (markers) L.circleMarker([pub.lat,pub.lng],{color:'#26372a',fillColor:'#f8cc75',fillOpacity:1,radius:8})
+      .bindTooltip(element('span',pub.name),{permanent:true,direction:'top'}).addTo(markers);
+  }
+}
+
+function populate() {
+  $('data-note').textContent = demonstration ? 'Interactive demo · sample pubs and seating updates' : 'Seating updates come from pub staff and expire after one hour.';
+  $('key-label').hidden = demonstration;
+  $('staff').hidden = !pubs.length;
+  const venue = $('venue');
+  const previous = venue.value;
+  venue.replaceChildren();
+  for (const pub of pubs) venue.add(new Option(pub.name,pub.id));
+  if (pubs.some(pub => pub.id === previous)) venue.value = previous;
+  updateAreas();
+  render();
+}
+
+function updateAreas() {
+  const area = $('update').elements.area;
+  area.options[0].disabled = !pubs.find(pub => pub.id === $('venue').value)?.garden;
+  if (area.options[0].disabled) area.value = 'indoors';
+}
+
+async function refresh() {
+  try {
+    const response = await fetch('./api/state',{cache:'no-store'});
+    if (!response.ok) return;
+    const state = await response.json();
+    if (!Array.isArray(state.pubs) || !state.updates) return;
+    demonstration = false;
+    pubs = state.pubs;
+    updates = state.updates;
+    populate();
+    if (!serviceLoaded && map && pubs.length) map.fitBounds(pubs.map(pub => [pub.lat,pub.lng]),{padding:[45,45],maxZoom:14});
+    serviceLoaded = true;
+  } catch { /* The list remains usable during a connection interruption. */ }
+}
+
+function sunAt(date) {
+  const rad = Math.PI / 180;
+  const days = date.getTime() / 86400000 - 10957.5;
+  const anomaly = (357.529 + 0.98560028 * days) * rad;
+  const longitude = (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.020 * Math.sin(2 * anomaly)) * rad;
+  const tilt = 23.439 * rad;
+  const declination = Math.asin(Math.sin(tilt) * Math.sin(longitude));
+  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(longitude),Math.cos(longitude));
+  const angle = (280.46061837 + 360.98564736629 * days - 0.1276) * rad - ascension;
+  const latitude = 51.5072 * rad;
+  const elevation = Math.asin(Math.sin(latitude) * Math.sin(declination) + Math.cos(latitude) * Math.cos(declination) * Math.cos(angle)) / rad;
+  const bearing = (540 + Math.atan2(Math.sin(angle),Math.cos(angle) * Math.sin(latitude) - Math.tan(declination) * Math.cos(latitude)) / rad) % 360;
+  return {elevation,bearing};
+}
+
+function updateSun() {
+  const now = new Date();
+  const [day,month,year] = dayLondon.format(now).split('/').map(Number);
+  const utcMidnight = Date.UTC(year,month - 1,day);
+  // Find the actual London midnight on either side of a daylight-saving transition.
+  const previous = new Date(utcMidnight - hour);
+  const start = dayLondon.format(previous) === dayLondon.format(now) && london.format(previous) === '00:00' ? +previous : utcMidnight;
+  const followingUtc = utcMidnight + 24 * hour;
+  const end = london.format(new Date(followingUtc - hour)) === '00:00' ? followingUtc - hour : followingUtc;
+  const input = $('time');
+  input.max = (end - start) / 60000 - 1;
+  if (liveSun) input.value = Math.floor((+now - start) / 60000);
+  const date = liveSun ? now : new Date(start + Number(input.value) * 60000);
+  const {bearing,elevation} = sunAt(date);
+  const rounded = Math.round(bearing) % 360;
+  $('needle').style.transform = 'rotate(' + bearing + 'deg)';
+  $('needle').hidden = elevation < 0;
+  $('sun-label').textContent = london.format(date) + (liveSun ? ' · Now' : ' · London') +
+    (elevation >= 0 ? ' · Sun ' + ['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing / 45) % 8] + ' ' + rounded + '°' : ' · Sun below horizon');
+}
+
+for (const style of ['',...styles]) {
+  const button = element('button',style || 'All beers');
+  button.type = 'button';
+  button.setAttribute('aria-pressed',String(!style));
+  button.addEventListener('click',() => {
+    selected = style;
+    for (const choice of $('filters').children) choice.setAttribute('aria-pressed',String(choice === button));
+    render();
+  });
+  $('filters').append(button);
+}
+$('time').addEventListener('input',() => {liveSun = false;updateSun();});
+$('now').addEventListener('click',() => {liveSun = true;updateSun();});
+$('venue').addEventListener('change',updateAreas);
+$('update').addEventListener('submit',async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const body = Object.fromEntries(new FormData(form));
+  if (demonstration) {
+    updates[body.venue] ??= {};
+    updates[body.venue][body.area] = {level:body.level,at:Date.now()};
+    $('staff-result').textContent = 'Demo update shown on this page.';
+    render();
+    return;
+  }
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const response = await fetch('./api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if (!response.ok) throw new Error(response.status === 403 ? 'Check your staff code.' : 'Update failed. Try again.');
+    $('staff-result').textContent = 'Update posted.';
+    await refresh();
+  } catch(error) { $('staff-result').textContent = error.message; }
+  finally { button.disabled = false; }
+});
+
+const showMapError = () => { $('map-error').hidden = false; };
+if (window.L) {
+  map = L.map('map').setView([51.487,-0.231],13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
+    .on('tileerror',showMapError).on('tileload',() => {$('map-error').hidden = true;}).addTo(map);
+  markers = L.layerGroup().addTo(map);
+} else {
+  $('map').hidden = true;
+  showMapError();
+}
+updates.riverside = {garden:{level:'plenty',at:Date.now() - 7 * 60000},indoors:{level:'standing',at:Date.now() - 7 * 60000}};
+updates.orchard = {garden:{level:'full',at:Date.now() - 4 * 60000}};
+populate();
+if (location.hash === '#staff') $('staff').open = true;
+updateSun();
+refresh();
+setInterval(() => {updateSun();render();refresh();},30000);
+
+});</script>
+</body></html>
