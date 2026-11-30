@@ -3,12 +3,26 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{color-scheme:light;--ink:#26372a;--cream:#f6f2e8;--paper:#fffcf5;--line:#ded7c6;--gold:#f8cc75}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui}header,main{padding:clamp(1.25rem,4vw,4rem)}header{background:#20372b;color:#fff7e3;padding-block:2rem 3rem}header p{margin:0;color:#f8cc75}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(2.8rem,8vw,6.25rem);line-height:.95;margin:.65rem 0 1rem}header a{color:inherit}main{max-width:1440px;margin:auto}.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.filters button,.staff button{border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:.65rem .9rem;color:inherit;font:inherit;cursor:pointer}.filters [aria-pressed=true],.staff button{background:var(--ink);color:white;border-color:var(--ink)}.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.2rem;align-items:start}.map-panel,.card,.staff{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}.map-panel{position:sticky;top:1rem}.sun{display:flex;align-items:center;gap:1rem;background:#fae7b7;padding:1rem}.sun label{display:block}.sun input{width:100%;accent-color:var(--ink)}.sun div:last-child{flex:1}.compass{display:grid;place-items:center;width:58px;height:58px;border:1px solid #a28145;border-radius:50%;position:relative;font-size:1.8rem}.compass small{position:absolute;top:0;font-size:.65rem}.map{height:460px;background:#e5e9da}.map-message{padding:1rem;margin:0}.list{display:grid;gap:.7rem}.card{padding:1rem;border-left:5px solid #b07832}.card h3{margin:.2rem 0;font:1.55rem Georgia,serif}.meta{font-size:.88rem;color:#555b50}.beer{display:inline-block;background:#f3e1b8;border-radius:1rem;padding:.25rem .55rem;margin:.2rem .25rem .2rem 0;font-size:.85rem}.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.6rem}.seat{border-radius:10px;background:#eae8e0;padding:.6rem;font-size:.84rem}.seat strong,.seat small{display:block}.seat[data-level=plenty]{background:#dcebd6}.seat[data-level=standing]{background:#f9e5af}.seat[data-level=full]{background:#f4d7d1}.staff{padding:1rem;margin-top:1rem}.staff label{display:block;margin:.5rem 0}.staff input,.staff select{font:inherit;max-width:100%;padding:.35rem}a,button,input,select{outline-offset:4px}.leaflet-tooltip{font-weight:700}@media(max-width:770px){.grid{grid-template-columns:1fr}.map-panel{position:static}.map{height:280px}}
-.view-tools,.daylight{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.view-tools{margin:1rem 0}.view-tools input,.view-tools button,.sun button,.sun input[type=date]{border:1px solid #a29a88;background:var(--paper);padding:.4rem .6rem;border-radius:8px;color:inherit;font:inherit}.view-tools button[aria-pressed=true],.sun button[aria-pressed=true]{background:var(--ink);color:white}.grid.list-only{grid-template-columns:1fr}.list-only .map,.list-only .map-message{display:none}.sun .compass{flex:none}.sun .solar-controls{flex:1;min-width:0}.sun input[type=date]{width:auto;max-width:100%}.daylight{justify-content:space-between;margin:.35rem 0;font-size:.82rem}.daylight-band{height:6px;border-radius:6px;background:#586471}.sun-note{font-size:.82rem;margin:.5rem 0 0}.pub-name{font:inherit;background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer}.pub-name[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}</style></head><body>
+.view-tools,.daylight{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.view-tools{margin:1rem 0}.view-tools input,.view-tools button,.sun button,.sun input[type=date]{border:1px solid #a29a88;background:var(--paper);padding:.4rem .6rem;border-radius:8px;color:inherit;font:inherit}.view-tools button[aria-pressed=true],.sun button[aria-pressed=true]{background:var(--ink);color:white}.grid.list-only{grid-template-columns:1fr}.list-only .map,.list-only .map-message{display:none}.sun .compass{flex:none}.sun .solar-controls{flex:1;min-width:0}.sun input[type=date]{width:auto;max-width:100%}.daylight{justify-content:space-between;margin:.35rem 0;font-size:.82rem}.daylight-band{height:6px;border-radius:6px;background:#586471}.sun-note{font-size:.82rem;margin:.5rem 0 0}.pub-name{font:inherit;background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer}.pub-name[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}
+.directory-filters{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:.75rem 1rem}
+.directory-filters label{display:grid;gap:.3rem;font-size:.875rem;font-weight:650;min-width:9rem}
+.directory-filters select{min-height:42px;max-width:100%;background:var(--paper);border:1px solid var(--line);border-radius:.65rem;padding:.4rem;color:var(--ink);font:inherit}
+.directory-filters button{align-self:end;min-height:42px}
+.pub-cluster{display:grid;place-items:center;border:2px solid #fff9ed;border-radius:50%;background:#284535;color:white;font:700 12px system-ui;box-shadow:0 1px 5px #24332b66}
+.pub-cluster:focus-visible{outline:3px solid #d89424}
+</style></head><body>
 <header><p>Publove · London</p><h1>Find your pint.</h1><div>Pick your beer. Follow the sun. See if there’s a seat.</div></header>
 <main>
-<h2>What are you drinking?</h2><div class="filters" id="filters" aria-label="Beer style"></div>
+<h2>Filter pubs</h2>
+<div class="directory-filters">
+  <label>Area<select id="area-filter"><option value="">All areas</option></select></label>
+  <label>Outdoor seating<select id="garden-filter"><option value="">Any</option><option value="yes">Listed</option><option value="no">Listed as none</option><option value="unknown">Unknown</option></select></label>
+  <label>Beer style<select id="beer-filter" disabled><option value="">No beer data yet</option></select></label>
+  <label>Live seating<select id="seating-filter"><option value="">Any</option><option value="plenty">Seats reported available</option><option value="standing">Standing room reported</option><option value="full">Reported full</option></select></label>
+  <button id="reset-filters" type="button">Clear filters</button>
+</div>
 <p class="meta" id="data-note"></p><p class="meta">Pub locations © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL).</p>
-<div class="view-tools" role="group" aria-label="Pub map views"><input id="pub-search" type="search" placeholder="Search pub or area" aria-label="Search pub or area"><button id="map-view" type="button" aria-pressed="true">Map + list</button><button id="list-view" type="button" aria-pressed="false">List</button></div>
+<div class="view-tools" role="group" aria-label="Pub map views"><input id="pub-search" type="search" placeholder="Search pub, area or postcode" aria-label="Search pub, area or postcode"><button id="map-view" type="button" aria-pressed="true">Map + list</button><button id="list-view" type="button" aria-pressed="false">List</button></div>
 <div class="grid" id="layout"><section class="map-panel" aria-label="London pub map">
 <div class="sun"><div class="compass" aria-hidden="true"><small>N</small><span id="needle">↑</span></div><div class="solar-controls"><label for="time"><strong>Sun position</strong></label><div id="sun-label"></div><input id="time" type="range" min="0" max="1440" step="1" value="0"><div class="daylight-band" id="daylight-band" aria-hidden="true"></div><div class="daylight"><span id="sunrise"></span><span id="sunset"></span></div><input id="sun-date" type="date" aria-label="Date in London" min="2000-01-01" max="2099-12-31"> <button id="now" type="button" aria-pressed="true">Now</button><p class="sun-note">Calculated sun position. Table shade and cloud cover are unknown.</p></div></div>
 <div id="map" class="map"></div><p class="map-message" id="map-error" role="status" hidden>Map tiles are unavailable. Pub search and sun controls still work.</p>
@@ -17,17 +31,18 @@
 <form id="update"><label>Pub <select id="venue" name="venue"></select></label><label>Area <select name="area"><option value="garden">Garden</option><option value="indoors">Indoors</option></select></label><label>Availability <select name="level"><option value="plenty">Plenty of seats</option><option value="standing">Standing room</option><option value="full">Full</option></select></label><label id="key-label">Staff code <input name="key" type="password" autocomplete="off"></label><button>Post update</button><p id="staff-result" role="status"></p></form></details>
 </main>
 <script>document.addEventListener('DOMContentLoaded', () => {
-const styles = ['Lager', 'IPA / pale ale', 'Cask ale', 'Stout / porter', 'Wheat beer', 'Sour', 'Alcohol-free'];
 const labels = {plenty:'Plenty of seats',standing:'Standing room',full:'Full'};
 const hour = 3600000;
 const london = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const dayLondon = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
 const $ = id => document.getElementById(id);
-let pubs = [], updates = {}, catalogue = [], catalogueStatus = 'Loading the OpenStreetMap pub directory…', page = 1, selected = '', liveSun = true, map, markers, serviceLoaded = false;
+let pubs = [], updates = {}, catalogue = [], catalogueStatus = 'Loading the OpenStreetMap pub directory…', page = 1, liveSun = true, map, markers, serviceLoaded = false;
 
 const zonedTime = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'});
 const londonCentre = {name:'London',lat:51.5072,lng:-0.1276};
 let connected = [];
+let matchingPubs = [];
+const filterIds = ['area-filter','garden-filter','beer-filter','seating-filter'];
 let activePub = '', daylightKey = '', listOnly = false, lastDate = '';
 
 function showList(only) {
@@ -35,7 +50,10 @@ function showList(only) {
   $('layout').classList.toggle('list-only',only);
   $('map-view').setAttribute('aria-pressed',String(!only));
   $('list-view').setAttribute('aria-pressed',String(only));
-  if (!only) map?.invalidateSize();
+  if (!only && map) {
+    map.invalidateSize();
+    renderMapPins();
+  }
 }
 
 function choosePub(pub) {
@@ -53,27 +71,97 @@ function element(tag, value, className) {
 }
 
 function seating(pub, area) {
-  const status = updates[pub.id]?.[area];
-  const age = status ? Date.now() - status.at : Infinity;
-  const current = status && age >= 0 && age < hour && Object.hasOwn(labels,status.level);
+  const current = currentSeating(updates[pub.id]?.[area]);
+  const age = current ? Date.now() - current.at : Infinity;
   const box = element('div',area === 'garden' ? 'Garden' : 'Indoors','seat');
-  if (current) box.dataset.level = status.level;
-  box.append(element('strong',current ? labels[status.level] : 'No current update'));
+  if (current) box.dataset.level = current.level;
+  box.append(element('strong',current ? labels[current.level] : 'No current update'));
   if (current) box.append(element('small','Pub update · ' + Math.floor(age / 60000) + 'm ago'));
   return box;
 }
 
+function currentSeating(status) {
+  const age = status ? Date.now() - status.at : Infinity;
+  return age >= 0 && age < hour && Object.hasOwn(labels,status.level) ? status : undefined;
+}
+
+function updateOptions(id, values, emptyLabel) {
+  const select = $(id);
+  const previous = select.value;
+  const options = [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b,'en-GB'));
+  select.replaceChildren(new Option(emptyLabel,''),
+    ...options.map(value => new Option(value,value)));
+  select.value = options.includes(previous) ? previous : '';
+  if (id === 'beer-filter') select.disabled = !options.length;
+}
+
+function renderMapPins() {
+  if (!markers || listOnly) return;
+  markers.clearLayers();
+  const visible = map.getBounds().pad(.16);
+  const groups = new Map();
+  const zoom = map.getZoom();
+  for (const pub of matchingPubs) {
+    const point = [pub.lat,pub.lng];
+    if (!visible.contains(point)) continue;
+    const pixel = map.project(point,zoom);
+    const key = Math.floor(pixel.x / 58) + ':' + Math.floor(pixel.y / 58);
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(pub);
+  }
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      const [pub] = group;
+      const label = element('span',pub.name);
+      L.marker([pub.lat,pub.lng],{
+        title:pub.name, alt:pub.name,
+        icon:L.divIcon({className:'pub-cluster',iconSize:[16,16]})
+      }).bindTooltip(label,{permanent:matchingPubs.length <= 12,direction:'top'})
+        .on('click',() => choosePub(pub)).addTo(markers);
+      continue;
+    }
+    const bounds = L.latLngBounds(group.map(pub => [pub.lat,pub.lng]));
+    const count = element('span',String(group.length));
+    const label = group.length + ' pubs';
+    function openGroup(event) {
+      if (zoom < map.getMaxZoom()) {
+        map.fitBounds(bounds,{padding:[50,50],maxZoom:Math.min(map.getMaxZoom(),zoom + 2)});
+        if (map.getZoom() <= zoom) map.setView(bounds.getCenter(),zoom + 1);
+      } else {
+        const choices = element('div','');
+        for (const pub of group) {
+          const button = element('button',pub.name);
+          button.type = 'button';
+          button.addEventListener('click',() => choosePub(pub));
+          choices.append(button);
+        }
+        L.popup().setLatLng(event.latlng).setContent(choices).openOn(map);
+      }
+    }
+    L.marker(bounds.getCenter(),{
+      icon:L.divIcon({className:'pub-cluster',html:count,iconSize:[36,36]}),
+      title:label,alt:label
+    }).on('click',openGroup).addTo(markers);
+  }
+}
+
 function render() {
-  const query = $('pub-search').value.trim().toLowerCase();
-  const shown = pubs.filter(pub => (!selected || pub.beer.includes(selected)) &&
-    (pub.name + ' ' + pub.area + ' ' + (pub.postcode || '')).toLowerCase().includes(query));
+  const terms = $('pub-search').value.trim().toLowerCase().split(/\s+/);
+  const [area,garden,beer,seating] = filterIds.map(id => $(id).value);
+  const shown = pubs.filter(pub => {
+    const text = [pub.name,pub.area,pub.postcode].join(' ').toLowerCase();
+    const outdoor = pub.garden === true ? 'yes' : pub.garden === false ? 'no' : 'unknown';
+    return terms.every(term => text.includes(term)) && (!area || pub.area === area) &&
+      (!garden || garden === outdoor) && (!beer || pub.beer.includes(beer)) &&
+      (!seating || Object.values(updates[pub.id] || {}).some(status => currentSeating(status)?.level === seating));
+  });
+  matchingPubs = shown;
   if (activePub && !shown.some(pub => pub.id === activePub)) {
     activePub = '';
     updateSun();
   }
   $('count').textContent = shown.length ? shown.length + (shown.length === 1 ? ' pub' : ' pubs') : 'No pubs match your filters.';
   $('list').replaceChildren();
-  markers?.clearLayers();
   $('more-pubs').hidden = shown.length <= page * 30;
   for (const pub of shown.slice(0,page * 30)) {
     const card = element('article','','card');
@@ -92,11 +180,14 @@ function render() {
     title.append(name);
     card.append(element('div',pub.area || pub.postcode || 'Greater London','meta'),title);
     if (pub.beer.length) card.append(element('div','Usually serves','meta'));
-    card.append(tags,seats);
+    const directions = element('a','Open in Google Maps ↗');
+    directions.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pub.lat + ',' + pub.lng);
+    directions.target = '_blank';
+    directions.rel = 'noopener noreferrer';
+    card.append(tags,seats,directions);
     $('list').append(card);
   }
-  if (markers) for (const pub of shown) L.circleMarker([pub.lat,pub.lng],{color:'#26372a',fillColor:'#f8cc75',fillOpacity:1,radius:8})
-      .bindTooltip(element('span',pub.name),{permanent:shown.length <= 12,direction:'top'}).on('click',() => choosePub(pub)).addTo(markers);
+  renderMapPins();
 }
 
 function populate() {
@@ -108,6 +199,9 @@ function populate() {
   for (const pub of connected) venue.add(new Option(pub.name,pub.id));
   if (pubs.some(pub => pub.id === previous)) venue.value = previous;
   updateAreas();
+  updateOptions('area-filter',pubs.map(pub => pub.area),'All areas');
+  const beers = pubs.flatMap(pub => pub.beer);
+  updateOptions('beer-filter',beers,beers.length ? 'All beers' : 'No beer data yet');
   render();
 }
 
@@ -196,19 +290,20 @@ function updateSun() {
   updateDaylight(start,end,place);
 }
 
-for (const style of ['',...styles]) {
-  const button = element('button',style || 'All beers');
-  button.type = 'button';
-  button.setAttribute('aria-pressed',String(!style));
-  button.addEventListener('click',() => {
-    selected = style;
-    page = 1;
-    for (const choice of $('filters').children) choice.setAttribute('aria-pressed',String(choice === button));
-    render();
-  });
-  $('filters').append(button);
+function applyFilters() {
+  page = 1;
+  render();
+  if (map && !listOnly && matchingPubs.length) {
+    map.fitBounds(matchingPubs.map(pub => [pub.lat,pub.lng]),{padding:[45,45],maxZoom:15});
+  }
 }
-$('pub-search').addEventListener('input',() => {page = 1;render();});
+for (const id of filterIds) $(id).addEventListener('change',applyFilters);
+$('pub-search').addEventListener('input',applyFilters);
+$('reset-filters').addEventListener('click',() => {
+  $('pub-search').value = '';
+  for (const id of filterIds) $(id).value = '';
+  applyFilters();
+});
 $('more-pubs').addEventListener('click',() => {page++;render();});
 $('map-view').addEventListener('click',() => showList(false));
 $('list-view').addEventListener('click',() => showList(true));
@@ -247,6 +342,7 @@ function loadMap() {
     try {
       map = L.map('map',{preferCanvas:true}).setView([51.5072,-0.1276],11);
       markers = L.layerGroup().addTo(map);
+      map.on('moveend',renderMapPins);
       const tileDeadline = setTimeout(showError,8000);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
         .on('tileerror',showError).on('tileload',() => {clearTimeout(tileDeadline);message.hidden = true;}).addTo(map);
@@ -275,7 +371,7 @@ async function loadCatalogue() {
     const data = await response.json();
     if (!Array.isArray(data.pubs)) throw new Error('Invalid catalogue');
     catalogue = data.pubs;
-    catalogueStatus = 'OpenStreetMap directory · beer and seating details appear when confirmed.';
+    catalogueStatus = 'OpenStreetMap directory · outdoor seating reflects mapped tags. Beer and live seating appear when reported.';
     mergePubs();
   } catch {
     catalogueStatus = 'OpenStreetMap directory unavailable.';
