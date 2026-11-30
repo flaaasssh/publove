@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find a cosy London pub with a verified indoor fireplace, your kind of seating and the right atmosphere.">
+  <title>Snug | Publove</title>
+  <link rel="stylesheet" href="snug.css">
+  <script type="module" src="snug.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand">Publove <span> / Snug</span></p>
+      <div class="intro">
+        <p class="eyebrow">The London pub finder</p>
+        <h1>Find a pub<br><em>worth getting cosy in.</em></h1>
+        <p>From fireside sofas to candlelit dining rooms, find a seat that suits the evening.</p>
+        <a class="hero-link" href="#finder">Find a cosy pub <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="finder">
+    <section aria-labelledby="finder-title">
+      <h2 id="finder-title">Find your snug</h2>
+      <form id="filters" role="search" aria-label="Filter cosy pubs">
+        <label class="search">Search
+          <input type="search" name="query" placeholder="Pub name, neighbourhood or postcode">
+        </label>
+        <label>Area <select name="area"><option value="">All areas</option></select></label>
+        <label>Indoor seating <select name="seating"><option value="">Any seating</option></select></label>
+        <label>Atmosphere <select name="atmosphere"><option value="">Any atmosphere</option></select></label>
+        <label>Fireplace <select name="fire">
+          <option value="">Any fireplace status</option>
+          <option value="verified" selected>Verified indoor fires</option>
+          <option value="open-fire">Open fires</option>
+        </select></label>
+        <button type="reset">Reset filters</button>
+      </form>
+      <div class="results-heading">
+        <p id="results-count" role="status" aria-live="polite">Loading pubs…</p>
+        <p>Verification comes from pub websites. Fires are lit at each pub’s discretion. Atmosphere tags are editorial.</p>
+      </div>
+      <noscript><p>Enable JavaScript to browse and filter the pub listings.</p></noscript>
+      <div id="empty" class="card" hidden>
+        <h3>No pubs match these filters</h3>
+        <p>Try a different area, a shorter search or fewer filters.</p>
+        <button type="button" id="clear-empty">Reset filters</button>
+      </div>
+      <div id="venues" class="grid"></div>
+    </section>
+  </main>
+  <template id="venue-card">
+    <article class="card">
+      <p class="area eyebrow"></p>
+      <h3></h3>
+      <p class="address"></p>
+      <p class="description"></p>
+      <dl>
+        <div><dt>Fireplace</dt><dd class="fire"></dd></div>
+        <div><dt>Indoor seating</dt><dd class="seating"></dd></div>
+        <div><dt>Atmosphere</dt><dd class="atmosphere"></dd></div>
+      </dl>
+      <details class="evidence">
+        <summary>Fireplace verification</summary>
+        <p>Checked <time></time> against the <a>pub’s website</a>. <a class="more-evidence">See fireplace and seating details</a>.</p>
+      </details>
+      <div class="actions"><a class="website">Visit pub website</a><a class="directions">Directions <span aria-hidden="true">↗</span></a></div>
+    </article>
+  </template>
+</body>
+</html>

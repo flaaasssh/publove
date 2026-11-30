@@ -1,0 +1,178 @@
+[
+  {
+    "id": "holly-bush-hampstead",
+    "name": "The Holly Bush",
+    "area": "Hampstead",
+    "city": "London",
+    "address": "22 Hollymount, London NW3 6SG",
+    "website": "https://www.hollybushhampstead.co.uk/",
+    "fireplace": {
+      "type": "real-fire",
+      "location": "indoors",
+      "verification": {
+        "sourceUrl": "https://www.hollybushhampstead.co.uk/",
+        "checkedOn": "2026-11-30",
+        "sourceType": "venue",
+        "detailSourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+      }
+    },
+    "indoorSeating": {
+      "types": [
+        "Bar seating",
+        "Dining tables"
+      ],
+      "sourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+    },
+    "atmosphere": [
+      "Traditional",
+      "Intimate"
+    ],
+    "description": "A historic Hampstead pub with a fire in the bar and another in the upstairs dining room."
+  },
+  {
+    "id": "spaniards-inn-hampstead",
+    "name": "The Spaniards Inn",
+    "area": "Hampstead",
+    "city": "London",
+    "address": "Spaniards Road, London NW3 7JJ",
+    "website": "https://www.thespaniardshampstead.co.uk/about-us",
+    "fireplace": {
+      "type": "open-fire",
+      "location": "indoors",
+      "verification": {
+        "sourceUrl": "https://www.thespaniardshampstead.co.uk/about-us",
+        "checkedOn": "2026-11-30",
+        "sourceType": "venue",
+        "detailSourceUrl": null
+      }
+    },
+    "indoorSeating": {
+      "types": [
+        "Cosy corners"
+      ],
+      "sourceUrl": "https://www.thespaniardshampstead.co.uk/about-us"
+    },
+    "atmosphere": [
+      "Traditional",
+      "Relaxed"
+    ],
+    "description": "Wood panelling and tucked-away corners beside Hampstead Heath."
+  },
+  {
+    "id": "mayflower-rotherhithe",
+    "name": "The Mayflower",
+    "area": "Rotherhithe",
+    "city": "London",
+    "address": "117 Rotherhithe Street, London SE16 4NF",
+    "website": "https://www.mayflowerpub.co.uk/",
+    "fireplace": {
+      "type": "open-fire",
+      "location": "indoors",
+      "verification": {
+        "sourceUrl": "https://www.mayflowerpub.co.uk/",
+        "checkedOn": "2026-11-30",
+        "sourceType": "venue",
+        "detailSourceUrl": null
+      }
+    },
+    "indoorSeating": {
+      "types": [
+        "Bar seating",
+        "Dining tables"
+      ],
+      "sourceUrl": "https://www.mayflowerpub.co.uk/"
+    },
+    "atmosphere": [
+      "Riverside",
+      "Intimate"
+    ],
+    "description": "A Thames-side pub with a candlelit upstairs restaurant and bookable tables on both floors."
+  },
+  {
+    "id": "dove-hammersmith",
+    "name": "The Dove",
+    "area": "Hammersmith",
+    "city": "London",
+    "address": "19 Upper Mall, London W6 9TA",
+    "website": "https://www.dovehammersmith.co.uk/about",
+    "fireplace": {
+      "type": "open-fire",
+      "location": "indoors",
+      "verification": {
+        "sourceUrl": "https://www.dovehammersmith.co.uk/about",
+        "checkedOn": "2026-11-30",
+        "sourceType": "venue",
+        "detailSourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+      }
+    },
+    "indoorSeating": {
+      "types": [
+        "Bar seating",
+        "Dining tables"
+      ],
+      "sourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+    },
+    "atmosphere": [
+      "Riverside",
+      "Traditional"
+    ],
+    "description": "A historic riverside pub with a fireplace in the lower bar and a fireside dining area."
+  },
+  {
+    "id": "star-tavern-belgravia",
+    "name": "The Star Tavern",
+    "area": "Belgravia",
+    "city": "London",
+    "address": "6 Belgrave Mews West, London SW1X 8HT",
+    "website": "https://www.star-tavern-belgravia.co.uk/",
+    "fireplace": {
+      "type": "open-fire",
+      "location": "indoors",
+      "verification": {
+        "sourceUrl": "https://www.star-tavern-belgravia.co.uk/",
+        "checkedOn": "2026-11-30",
+        "sourceType": "venue",
+        "detailSourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+      }
+    },
+    "indoorSeating": {
+      "types": [
+        "Sofas"
+      ],
+      "sourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+    },
+    "atmosphere": [
+      "Traditional",
+      "Relaxed"
+    ],
+    "description": "A traditional mews pub with sofas and board games."
+  },
+  {
+    "id": "red-lion-barnes",
+    "name": "The Red Lion",
+    "area": "Barnes",
+    "city": "London",
+    "address": "2 Castelnau, London SW13 9RU",
+    "website": "https://www.red-lion-barnes.co.uk/",
+    "fireplace": {
+      "type": "open-fire",
+      "location": "indoors",
+      "verification": {
+        "sourceUrl": "https://www.red-lion-barnes.co.uk/",
+        "checkedOn": "2026-11-30",
+        "sourceType": "venue",
+        "detailSourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+      }
+    },
+    "indoorSeating": {
+      "types": [
+        "Dining tables"
+      ],
+      "sourceUrl": "https://www.fullers.co.uk/blog/pubs-articles/best-pubs-with-open-fires-london"
+    },
+    "atmosphere": [
+      "Relaxed"
+    ],
+    "description": "A Barnes local with an open fireplace in its main dining area."
+  }
+]
