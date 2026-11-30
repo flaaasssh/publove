@@ -1,9 +1,25 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 const query = "[out:json][timeout:85];\nrel(65606);\nmap_to_area -> .london;\nnwr[\"amenity\"=\"pub\"](area.london);\nout center;\n";
+import { readFile } from 'node:fs/promises';
 let result;
-for (const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.osm.ch/api/interpreter']) {
+if (process.argv[2]) {
+  const data = JSON.parse(await readFile(process.argv[2],'utf8'));
+  const elements = data.features.map(({id,geometry,properties}) => {
+    const type = properties.osm_type;
+    const osmId = properties.osm_id;
+    const points = geometry?.coordinates?.flat(Infinity) || [];
+    let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
+    for (let i=0;i<points.length;i+=2) {
+      west=Math.min(west,points[i]);east=Math.max(east,points[i]);
+      south=Math.min(south,points[i+1]);north=Math.max(north,points[i+1]);
+    }
+    return {type,id:osmId,tags:properties,lon:(west+east)/2,lat:(south+north)/2};
+  }).filter(item => item.tags.amenity === 'pub' && /^(node|way|relation)$/.test(item.type) && /^\d+$/.test(item.id));
+  result = {elements};
+}
+for (const endpoint of result ? [] : ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']) {
   try {
-    const response = await fetch(endpoint + '?' + new URLSearchParams({data:query}),{signal:AbortSignal.timeout(100000)});
+    const response = await fetch(endpoint + '?' + new URLSearchParams({data:query}),{signal:AbortSignal.timeout(60000),headers:{'User-Agent':'Publove London pub import (github.com/flaaasssh/publove)','Accept':'application/json, */*'}});
     if (!response.ok) throw Error('HTTP ' + response.status);
     const payload = await response.json();
     if (payload.remark || payload.elements?.length < 1500 || !Array.isArray(payload.elements)) throw Error(payload.remark || 'Incomplete result');
