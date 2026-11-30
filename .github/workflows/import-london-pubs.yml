@@ -22,7 +22,7 @@ jobs:
           if node scripts/import-london-pubs.mjs; then exit 0; fi
           sudo apt-get update -qq
           sudo apt-get install -y osmium-tool
-          curl -fLsS --retry 2 https://download.geofabrik.de/europe/united-kingdom/england/greater-london-latest.osm.pbf -o /tmp/london.osm.pbf
+          curl -4 -fLsS --retry 2 --retry-all-errors --connect-timeout 10 --max-time 80 https://download.geofabrik.de/europe/united-kingdom/england/greater-london-latest.osm.pbf -o /tmp/london.osm.pbf
           osmium tags-filter /tmp/london.osm.pbf nwr/amenity=pub -o /tmp/pubs.osm.pbf
           printf '%s\n' '{"attributes":{"type":"osm_type","id":"osm_id"}}' >/tmp/osmium.json
           osmium export /tmp/pubs.osm.pbf -c /tmp/osmium.json -o /tmp/pubs.geojson

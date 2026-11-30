@@ -17,15 +17,23 @@ if (process.argv[2]) {
   }).filter(item => item.tags.amenity === 'pub' && /^(node|way|relation)$/.test(item.type) && /^\d+$/.test(item.id));
   result = {elements};
 }
-for (const endpoint of result ? [] : ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']) {
+if (!result) {
+  const endpoints = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
   try {
-    const response = await fetch(endpoint + '?' + new URLSearchParams({data:query}),{signal:AbortSignal.timeout(60000),headers:{'User-Agent':'Publove London pub import (github.com/flaaasssh/publove)','Accept':'application/json, */*'}});
-    if (!response.ok) throw Error('HTTP ' + response.status);
-    const payload = await response.json();
-    if (payload.remark || payload.elements?.length < 1500 || !Array.isArray(payload.elements)) throw Error(payload.remark || 'Incomplete result');
-    result = payload;
-    break;
-  } catch (error) { console.error(endpoint,error.message); }
+    result = await Promise.any(endpoints.map(async endpoint => {
+      try {
+        const response = await fetch(endpoint,{method:'POST',body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(110000)});
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        const payload = await response.json();
+        if (payload.remark || !Array.isArray(payload.elements) || payload.elements.length < 1500) throw Error(payload.remark || 'Incomplete result');
+        console.log('Using ' + endpoint);
+        return payload;
+      } catch (error) {
+        console.error(endpoint,error.message);
+        throw error;
+      }
+    }));
+  } catch { /* The caller can provide a regional OSM extract. */ }
 }
 if (!result) throw Error('No complete Greater London snapshot received');
 const records = new Map();
