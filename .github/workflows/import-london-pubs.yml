@@ -1,0 +1,28 @@
+name: Import London pubs
+on:
+  push:
+    branches: [feature/map]
+    paths: ['scripts/import-london-pubs.mjs', '.github/workflows/import-london-pubs.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: london-pub-import
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/import-london-pubs.mjs
+      - name: Save OpenStreetMap snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubs/london.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import Greater London pubs from OpenStreetMap"
+          git push origin HEAD:feature/map

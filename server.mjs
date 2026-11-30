@@ -32,6 +32,10 @@ function send(response,status,data,mime = 'application/json; charset=utf-8') {
 async function handle(request,response) {
   const route = new URL(request.url,'http://localhost').pathname;
   if (request.method === 'GET' && assets.has(route)) return send(response,200,assets.get(route),'text/html; charset=utf-8');
+  if (request.method === 'GET' && route === '/pubs/london.json') {
+    try {return send(response,200,JSON.parse(readFileSync(new URL('./pubs/london.json',import.meta.url),'utf8')));}
+    catch (error) {if (error.code !== 'ENOENT') throw error;return send(response,404,{error:'Catalogue unavailable'});}
+  }
   if (request.method === 'GET' && route === '/api/state') {
     const current = Array.from(updates,([id,areas]) => [id,Object.fromEntries(
       Object.entries(areas).filter(([,status]) => Date.now() - status.at < hour)

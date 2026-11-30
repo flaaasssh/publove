@@ -1,6 +1,6 @@
 # Publove map pilot
 
-Open `index.html` in a browser to try the map, beer filters, sun slider and seating form with fictional venues. Demo updates are visible on that page until it closes. The list still works if map tiles are unavailable.
+Serve the repository over HTTP to browse `pubs/london.json`. The OpenStreetMap snapshot is licensed under ODbL 1.0. Run `node scripts/import-london-pubs.mjs` to refresh it. Use the matching `osm-node-…`, `osm-way-…` or `osm-relation-…` ID in the private pilot configuration to connect updates to an existing map entry.
 
 ## Connect a venue
 
