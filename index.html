@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Publove · Find your pint</title>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Publove · Find your pint</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{color-scheme:light;--ink:#26372a;--cream:#f6f2e8;--paper:#fffcf5;--line:#ded7c6;--gold:#f8cc75}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui}header,main{padding:clamp(1.25rem,4vw,4rem)}header{background:#20372b;color:#fff7e3;padding-block:2rem 3rem}header p{margin:0;color:#f8cc75}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(2.8rem,8vw,6.25rem);line-height:.95;margin:.65rem 0 1rem}header a{color:inherit}main{max-width:1440px;margin:auto}.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.filters button,.staff button{border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:.65rem .9rem;color:inherit;font:inherit;cursor:pointer}.filters [aria-pressed=true],.staff button{background:var(--ink);color:white;border-color:var(--ink)}.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.2rem;align-items:start}.map-panel,.card,.staff{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}.map-panel{position:sticky;top:1rem}.sun{display:flex;align-items:center;gap:1rem;background:#fae7b7;padding:1rem}.sun label{display:block}.sun input{width:100%;accent-color:var(--ink)}.sun div:last-child{flex:1}.compass{display:grid;place-items:center;width:58px;height:58px;border:1px solid #a28145;border-radius:50%;position:relative;font-size:1.8rem}.compass small{position:absolute;top:0;font-size:.65rem}.map{height:460px;background:#e5e9da}.map-message{padding:1rem;margin:0}.list{display:grid;gap:.7rem}.card{padding:1rem;border-left:5px solid #b07832}.card h3{margin:.2rem 0;font:1.55rem Georgia,serif}.meta{font-size:.88rem;color:#555b50}.beer{display:inline-block;background:#f3e1b8;border-radius:1rem;padding:.25rem .55rem;margin:.2rem .25rem .2rem 0;font-size:.85rem}.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.6rem}.seat{border-radius:10px;background:#eae8e0;padding:.6rem;font-size:.84rem}.seat strong,.seat small{display:block}.seat[data-level=plenty]{background:#dcebd6}.seat[data-level=standing]{background:#f9e5af}.seat[data-level=full]{background:#f4d7d1}.staff{padding:1rem;margin-top:1rem}.staff label{display:block;margin:.5rem 0}.staff input,.staff select{font:inherit;max-width:100%;padding:.35rem}a,button,input,select{outline-offset:4px}.leaflet-tooltip{font-weight:700}@media(max-width:770px){.grid{grid-template-columns:1fr}.map-panel{position:static}.map{height:280px}}
@@ -25,7 +26,7 @@
 <div class="view-tools" role="group" aria-label="Pub map views"><input id="pub-search" type="search" placeholder="Search pub, area or postcode" aria-label="Search pub, area or postcode"><button id="map-view" type="button" aria-pressed="true">Map + list</button><button id="list-view" type="button" aria-pressed="false">List</button></div>
 <div class="grid" id="layout"><section class="map-panel" aria-label="London pub map">
 <div class="sun"><div class="compass" aria-hidden="true"><small>N</small><span id="needle">↑</span></div><div class="solar-controls"><label for="time"><strong>Sun position</strong></label><div id="sun-label"></div><input id="time" type="range" min="0" max="1440" step="1" value="0"><div class="daylight-band" id="daylight-band" aria-hidden="true"></div><div class="daylight"><span id="sunrise"></span><span id="sunset"></span></div><input id="sun-date" type="date" aria-label="Date in London" min="2000-01-01" max="2099-12-31"> <button id="now" type="button" aria-pressed="true">Now</button><p class="sun-note">Calculated sun position. Table shade and cloud cover are unknown.</p></div></div>
-<div id="map" class="map"></div><p class="map-message" id="map-error" role="status" hidden>Map tiles are unavailable. Pub search and sun controls still work.</p>
+<div id="map" class="map"></div><p class="map-message" id="map-error" role="status" hidden>Street tiles did not load. <button id="retry-streets" type="button">Retry street map</button> <a href="https://www.openstreetmap.org/#map=12/51.5074/-0.1278" target="_blank" rel="noopener">Open London street map ↗</a></p>
 </section><section aria-label="Matching pubs"><p id="count" aria-live="polite"></p><div class="list" id="list"></div><button id="more-pubs" type="button" hidden>Show more pubs</button></section></div>
 <details class="staff" id="staff"><summary>Pub staff · update seating</summary>
 <form id="update"><label>Pub <select id="venue" name="venue"></select></label><label>Area <select name="area"><option value="garden">Garden</option><option value="indoors">Indoors</option></select></label><label>Availability <select name="level"><option value="plenty">Plenty of seats</option><option value="standing">Standing room</option><option value="full">Full</option></select></label><label id="key-label">Staff code <input name="key" type="password" autocomplete="off"></label><button>Post update</button><p id="staff-result" role="status"></p></form></details>
@@ -326,9 +327,21 @@ $('update').addEventListener('submit',async event => {
   finally { button.disabled = false; }
 });
 
+let streetLoading = false;
+$('retry-streets').addEventListener('click',loadMap);
+
 function loadMap() {
+  if (streetLoading) return;
+  streetLoading = true;
+  map?.remove();
+  map = markers = undefined;
+  $('map').hidden = false;
+  $('map-error').hidden = true;
   const message = $('map-error');
-  const showError = () => { message.hidden = false; };
+  const showError = () => {
+    streetLoading = false;
+    message.hidden = false;
+  };
   const assetDeadline = setTimeout(showError,8000);
   const script = document.createElement('script');
   script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -345,7 +358,7 @@ function loadMap() {
       map.on('moveend',renderMapPins);
       const tileDeadline = setTimeout(showError,8000);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
-        .on('tileerror',showError).on('tileload',() => {clearTimeout(tileDeadline);message.hidden = true;}).addTo(map);
+        .on('tileload',() => {clearTimeout(tileDeadline);streetLoading = false;message.hidden = true;}).addTo(map);
       if (serviceLoaded && pubs.length) map.fitBounds(pubs.map(pub => [pub.lat,pub.lng]),{padding:[45,45],maxZoom:14});
       render();
     } catch {
@@ -355,7 +368,8 @@ function loadMap() {
       showError();
     }
   };
-  document.head.append(script);
+  if (window.L) script.onload();
+  else document.head.append(script);
 }
 
 function mergePubs() {
