@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Publove · Find your pint</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.css">
 <style>
 :root{color-scheme:light;--ink:#26372a;--cream:#f6f2e8;--paper:#fffcf5;--line:#ded7c6;--gold:#f8cc75}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui}header,main{padding:clamp(1.25rem,4vw,4rem)}header{background:#20372b;color:#fff7e3;padding-block:2rem 3rem}header p{margin:0;color:#f8cc75}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(2.8rem,8vw,6.25rem);line-height:.95;margin:.65rem 0 1rem}header a{color:inherit}main{max-width:1440px;margin:auto}.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.filters button,.staff button{border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:.65rem .9rem;color:inherit;font:inherit;cursor:pointer}.filters [aria-pressed=true],.staff button{background:var(--ink);color:white;border-color:var(--ink)}.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.2rem;align-items:start}.map-panel,.card,.staff{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}.map-panel{position:sticky;top:1rem}.sun{display:flex;align-items:center;gap:1rem;background:#fae7b7;padding:1rem}.sun label{display:block}.sun input{width:100%;accent-color:var(--ink)}.sun div:last-child{flex:1}.compass{display:grid;place-items:center;width:58px;height:58px;border:1px solid #a28145;border-radius:50%;position:relative;font-size:1.8rem}.compass small{position:absolute;top:0;font-size:.65rem}.map{height:460px;background:#e5e9da}.map-message{padding:1rem;margin:0}.list{display:grid;gap:.7rem}.card{padding:1rem;border-left:5px solid #b07832}.card h3{margin:.2rem 0;font:1.55rem Georgia,serif}.meta{font-size:.88rem;color:#555b50}.beer{display:inline-block;background:#f3e1b8;border-radius:1rem;padding:.25rem .55rem;margin:.2rem .25rem .2rem 0;font-size:.85rem}.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.6rem}.seat{border-radius:10px;background:#eae8e0;padding:.6rem;font-size:.84rem}.seat strong,.seat small{display:block}.seat[data-level=plenty]{background:#dcebd6}.seat[data-level=standing]{background:#f9e5af}.seat[data-level=full]{background:#f4d7d1}.staff{padding:1rem;margin-top:1rem}.staff label{display:block;margin:.5rem 0}.staff input,.staff select{font:inherit;max-width:100%;padding:.35rem}a,button,input,select{outline-offset:4px}.leaflet-tooltip{font-weight:700}@media(max-width:770px){.grid{grid-template-columns:1fr}.map-panel{position:static}.map{height:280px}}
 .view-tools,.daylight{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.view-tools{margin:1rem 0}.view-tools input,.view-tools button,.sun button,.sun input[type=date]{border:1px solid #a29a88;background:var(--paper);padding:.4rem .6rem;border-radius:8px;color:inherit;font:inherit}.view-tools button[aria-pressed=true],.sun button[aria-pressed=true]{background:var(--ink);color:white}.grid.list-only{grid-template-columns:1fr}.list-only .map,.list-only .map-message{display:none}.sun .compass{flex:none}.sun .solar-controls{flex:1;min-width:0}.sun input[type=date]{width:auto;max-width:100%}.daylight{justify-content:space-between;margin:.35rem 0;font-size:.82rem}.daylight-band{height:6px;border-radius:6px;background:#586471}.sun-note{font-size:.82rem;margin:.5rem 0 0}.pub-name{font:inherit;background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer}.pub-name[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}
@@ -11,8 +11,8 @@
 .directory-filters button{align-self:end;min-height:42px}
 .pub-cluster{display:grid;place-items:center;border:2px solid #fff9ed;border-radius:50%;background:#284535;color:white;font:700 12px system-ui;box-shadow:0 1px 5px #24332b66}
 .pub-cluster:focus-visible{outline:3px solid #d89424}
-</style></head><body>
-<header><p>Publove · London</p><h1>Find your pint.</h1><div>Pick your beer. Follow the sun. See if there’s a seat.</div></header>
+header{padding-block:1rem 1.25rem}header h1{font-size:clamp(1.8rem,4vw,3rem);margin:.2rem 0}.map{height:clamp(390px,65vh,760px)}.maplibregl-popup-content{color:#202a26}.maplibregl-popup-content p{margin:.35rem 0}.directory-filters{align-items:end}</style></head><body>
+<header><p>Publove · London</p><h1>Find your pint.</h1><div>Explore London pubs by map, outdoor seating and sun position.</div></header>
 <main>
 <h2>Filter pubs</h2>
 <div class="directory-filters">
@@ -37,7 +37,7 @@ const hour = 3600000;
 const london = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const dayLondon = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
 const $ = id => document.getElementById(id);
-let pubs = [], updates = {}, catalogue = [], catalogueStatus = 'Loading the OpenStreetMap pub directory…', page = 1, liveSun = true, map, markers, serviceLoaded = false;
+let pubs = [], updates = {}, catalogue = [], catalogueStatus = 'Loading the OpenStreetMap pub directory…', page = 1, liveSun = true, map, serviceLoaded = false;
 
 const zonedTime = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'});
 const londonCentre = {name:'London',lat:51.5072,lng:-0.1276};
@@ -52,7 +52,7 @@ function showList(only) {
   $('map-view').setAttribute('aria-pressed',String(!only));
   $('list-view').setAttribute('aria-pressed',String(only));
   if (!only && map) {
-    map.invalidateSize();
+    map.resize();
     renderMapPins();
   }
 }
@@ -61,7 +61,7 @@ function choosePub(pub) {
   activePub = pub.id;
   for (const button of $('list').querySelectorAll('.pub-name')) button.setAttribute('aria-pressed',String(button.dataset.pub === pub.id));
   updateSun();
-  if (map && !listOnly) map.panTo([pub.lat,pub.lng]);
+  if (map && !listOnly) map.panTo([pub.lng,pub.lat]);
 }
 
 function element(tag, value, className) {
@@ -96,54 +96,19 @@ function updateOptions(id, values, emptyLabel) {
   if (id === 'beer-filter') select.disabled = !options.length;
 }
 
+function pubBounds(records) {
+  return records.reduce((bounds,pub) => bounds.extend([pub.lng,pub.lat]), new maplibregl.LngLatBounds());
+}
+
 function renderMapPins() {
-  if (!markers || listOnly) return;
-  markers.clearLayers();
-  const visible = map.getBounds().pad(.16);
-  const groups = new Map();
-  const zoom = map.getZoom();
-  for (const pub of matchingPubs) {
-    const point = [pub.lat,pub.lng];
-    if (!visible.contains(point)) continue;
-    const pixel = map.project(point,zoom);
-    const key = Math.floor(pixel.x / 58) + ':' + Math.floor(pixel.y / 58);
-    if (!groups.has(key)) groups.set(key,[]);
-    groups.get(key).push(pub);
-  }
-  for (const group of groups.values()) {
-    if (group.length === 1) {
-      const [pub] = group;
-      const label = element('span',pub.name);
-      L.marker([pub.lat,pub.lng],{
-        title:pub.name, alt:pub.name,
-        icon:L.divIcon({className:'pub-cluster',iconSize:[16,16]})
-      }).bindTooltip(label,{permanent:matchingPubs.length <= 12,direction:'top'})
-        .on('click',() => choosePub(pub)).addTo(markers);
-      continue;
-    }
-    const bounds = L.latLngBounds(group.map(pub => [pub.lat,pub.lng]));
-    const count = element('span',String(group.length));
-    const label = group.length + ' pubs';
-    function openGroup(event) {
-      if (zoom < map.getMaxZoom()) {
-        map.fitBounds(bounds,{padding:[50,50],maxZoom:Math.min(map.getMaxZoom(),zoom + 2)});
-        if (map.getZoom() <= zoom) map.setView(bounds.getCenter(),zoom + 1);
-      } else {
-        const choices = element('div','');
-        for (const pub of group) {
-          const button = element('button',pub.name);
-          button.type = 'button';
-          button.addEventListener('click',() => choosePub(pub));
-          choices.append(button);
-        }
-        L.popup().setLatLng(event.latlng).setContent(choices).openOn(map);
-      }
-    }
-    L.marker(bounds.getCenter(),{
-      icon:L.divIcon({className:'pub-cluster',html:count,iconSize:[36,36]}),
-      title:label,alt:label
-    }).on('click',openGroup).addTo(markers);
-  }
+  if (!map) return;
+  map.getSource('publove-pubs')?.setData({
+    type:'FeatureCollection',
+    features:matchingPubs.map(pub => ({
+      type:'Feature', properties:{id:pub.id,name:pub.name},
+      geometry:{type:'Point',coordinates:[pub.lng,pub.lat]}
+    }))
+  });
 }
 
 function render() {
@@ -222,7 +187,7 @@ async function refresh() {
     mergePubs();
     updates = state.updates;
     populate();
-    if (!serviceLoaded && map && pubs.length) map.fitBounds(pubs.map(pub => [pub.lat,pub.lng]),{padding:[45,45],maxZoom:14});
+    if (!serviceLoaded && map && pubs.length) map.fitBounds(pubBounds(pubs),{padding:[45,45],maxZoom:14});
     serviceLoaded = true;
   } catch { /* The list remains usable during a connection interruption. */ }
 }
@@ -295,7 +260,7 @@ function applyFilters() {
   page = 1;
   render();
   if (map && !listOnly && matchingPubs.length) {
-    map.fitBounds(matchingPubs.map(pub => [pub.lat,pub.lng]),{padding:[45,45],maxZoom:15});
+    map.fitBounds(pubBounds(matchingPubs),{padding:[45,45],maxZoom:15});
   }
 }
 for (const id of filterIds) $(id).addEventListener('change',applyFilters);
@@ -327,49 +292,96 @@ $('update').addEventListener('submit',async event => {
   finally { button.disabled = false; }
 });
 
-let streetLoading = false;
+let streetAttempt = 0;
 $('retry-streets').addEventListener('click',loadMap);
 
 function loadMap() {
-  if (streetLoading) return;
-  streetLoading = true;
+  const attempt = ++streetAttempt;
   map?.remove();
-  map = markers = undefined;
+  map = undefined;
   $('map').hidden = false;
   $('map-error').hidden = true;
-  const message = $('map-error');
-  const showError = () => {
-    streetLoading = false;
-    message.hidden = false;
-  };
-  const assetDeadline = setTimeout(showError,8000);
-  const script = document.createElement('script');
-  script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  script.onerror = () => {
-    clearTimeout(assetDeadline);
+  if ($('offline-map')) $('offline-map').hidden = true;
+  if ($('offline-reset')) $('offline-reset').hidden = true;
+
+  const deadline = setTimeout(unavailable,14000);
+  function unavailable() {
+    if (attempt !== streetAttempt) return;
+    ++streetAttempt;
+    clearTimeout(deadline);
+    map?.remove();
+    map = undefined;
     $('map').hidden = true;
-    showError();
-  };
-  script.onload = () => {
-    clearTimeout(assetDeadline);
-    try {
-      map = L.map('map',{preferCanvas:true}).setView([51.5072,-0.1276],11);
-      markers = L.layerGroup().addTo(map);
-      map.on('moveend',renderMapPins);
-      const tileDeadline = setTimeout(showError,8000);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
-        .on('tileload',() => {clearTimeout(tileDeadline);streetLoading = false;message.hidden = true;}).addTo(map);
-      if (serviceLoaded && pubs.length) map.fitBounds(pubs.map(pub => [pub.lat,pub.lng]),{padding:[45,45],maxZoom:14});
-      render();
-    } catch {
-      map?.remove();
-      map = markers = undefined;
-      $('map').hidden = true;
-      showError();
+    $('map-error').hidden = false;
+    if ($('offline-map')) {
+      $('offline-map').hidden = false;
+      renderOverview();
     }
-  };
-  if (window.L) script.onload();
-  else document.head.append(script);
+  }
+
+  function startMap() {
+    if (attempt !== streetAttempt) return;
+    try {
+      map = new maplibregl.Map({
+        container:'map',style:'https://tiles.openfreemap.org/styles/liberty',
+        center:[londonCentre.lng,londonCentre.lat],zoom:10.5,
+        maxZoom:19,scrollZoom:false
+      });
+      map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
+      map.once('load',() => {
+        map.addSource('publove-pubs',{
+          type:'geojson',data:{type:'FeatureCollection',features:[]},
+          cluster:true,clusterMaxZoom:16,clusterRadius:40
+        });
+        map.addLayer({id:'pub-counts',type:'circle',source:'publove-pubs',
+          filter:['has','point_count'],
+          paint:{'circle-color':'#17674f','circle-radius':['step',['get','point_count'],16,25,21,100,26],
+            'circle-stroke-color':'#ffffff','circle-stroke-width':2}});
+        map.addLayer({id:'pub-count-labels',type:'symbol',source:'publove-pubs',
+          filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-size':12},
+          paint:{'text-color':'#ffffff'}});
+        map.addLayer({id:'pub-pins',type:'circle',source:'publove-pubs',filter:['!',['has','point_count']],
+          paint:{'circle-color':'#b74435','circle-radius':7,'circle-stroke-color':'#ffffff','circle-stroke-width':2}});
+        map.addLayer({id:'pub-names',type:'symbol',source:'publove-pubs',minzoom:14,
+          filter:['!',['has','point_count']],layout:{'text-field':['get','name'],'text-size':12,'text-offset':[0,1.1],'text-anchor':'top'},
+          paint:{'text-color':'#202a26','text-halo-color':'#ffffff','text-halo-width':2}});
+        map.on('click','pub-counts',async event => {
+          const feature = event.features[0];
+          const currentMap = map;
+          const zoom = await currentMap.getSource('publove-pubs').getClusterExpansionZoom(feature.properties.cluster_id).catch(() => null);
+          if (map === currentMap && zoom !== null) map.easeTo({center:feature.geometry.coordinates,zoom});
+        });
+        map.on('click','pub-pins',event => {
+          const pub = matchingPubs.find(item => item.id === event.features[0].properties.id);
+          if (!pub) return;
+          choosePub(pub);
+          const details = element('div','');
+          details.append(element('strong',pub.name),element('p',pub.area || pub.postcode || 'Greater London'));
+          const link = element('a','Directions in Google Maps ↗');
+          link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pub.lat + ',' + pub.lng);
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          details.append(link);
+          new maplibregl.Popup().setLngLat([pub.lng,pub.lat]).setDOMContent(details).addTo(map);
+        });
+        for (const layer of ['pub-pins','pub-counts']) {
+          map.on('mouseenter',layer,() => {map.getCanvas().style.cursor = 'pointer';});
+          map.on('mouseleave',layer,() => {map.getCanvas().style.cursor = '';});
+        }
+        renderMapPins();
+      });
+      map.on('sourcedata',event => {
+        if (event.sourceId !== 'publove-pubs' && event.tile && event.sourceDataType === 'content') clearTimeout(deadline);
+      });
+    } catch { unavailable(); }
+  }
+
+  if (window.maplibregl) return startMap();
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.js';
+  script.onload = startMap;
+  script.onerror = unavailable;
+  document.head.append(script);
 }
 
 function mergePubs() {
