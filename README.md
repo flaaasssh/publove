@@ -13,3 +13,11 @@ Working repository name for a UK pub discovery app, starting in London. Find a b
 - `feature/design` — Build the shared mobile-first homepage, navigation and visual system for both seasonal modes.
 
 Shared venue records should serve Sun, Snug, the map and roast rankings. Keep estimated outdoor sunlight distinct from current cloud cover and show when venue details were last verified. Open pull requests into `main` for integration.
+
+## London pub map
+
+The [map entry point](map/index.html) is available at `/map/` when this repository is served from its root. Serve the repository using a local static HTTP server for development.
+
+The map and searchable list share the six starter records in `data/venues.js`. Venue IDs match the Snug records so future venue and amenity data can join on ID. Coordinates include a source and check date. The list and solar controls work independently of Leaflet and OpenStreetMap tiles.
+
+Solar readings use London local time, including the spring and autumn clock changes. The reference starts at central London and switches to a pub when selected. The calculation uses the [NOAA solar position approximation](https://gml.noaa.gov/grad/solcalc/solareqns.PDF). Pub-level shade and cloud cover are unmodelled.

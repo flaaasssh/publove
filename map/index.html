@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>London pub map | Publove</title>
+  <link rel="stylesheet" href="./map.css">
+  <script type="module" src="./map.js"></script>
+</head>
+<body>
+  <header class="masthead"><div><strong>Publove<span>.</span></strong><span class="city">London</span></div></header>
+  <main>
+    <h1>London pub map</h1>
+    <section class="solar" aria-labelledby="solar-title">
+      <div class="solar-heading">
+        <div><h2 id="solar-title" tabindex="-1">Sun position</h2><p id="reference">Calculating for central London</p></div>
+        <button id="now" type="button" aria-pressed="true">Now</button>
+      </div>
+      <div class="solar-grid">
+        <div class="reading"><output id="time" for="timeline"></output><span>London time</span></div>
+        <div class="reading"><strong id="bearing"></strong><span>Sun bearing</span></div>
+        <div class="reading"><strong id="altitude"></strong><span>Elevation</span></div>
+        <div class="reading"><strong id="daylight"></strong><span>Sun above horizon</span></div>
+      </div>
+      <label class="timeline-label" for="timeline">Time of day</label>
+      <input id="timeline" type="range" min="0" max="1439" step="1" value="0" aria-describedby="day-window">
+      <div class="ticks" aria-hidden="true"><span>00:00</span><span>End of day</span></div>
+      <p id="day-window"></p>
+      <p class="note">Sun position is calculated from time and location. Pub-level shade and cloud cover are unmodelled.</p>
+    </section>
+    <section aria-label="Browse pubs">
+      <div class="toolbar">
+        <label class="search">Search pubs<input id="query" type="search" placeholder="Pub, area or postcode"></label>
+        <div class="views" role="group" aria-label="Pub view">
+          <button type="button" id="show-map" aria-pressed="false" aria-controls="map-view">Map</button>
+          <button type="button" id="show-list" aria-pressed="true" aria-controls="list-view">List</button>
+        </div>
+      </div>
+      <p id="map-status" role="status"></p>
+      <div id="map-view" hidden>
+        <div id="map" role="region" aria-label="Map of London pubs"></div>
+        <div id="compass" aria-hidden="true"><b>N</b><span id="sun-arrow">↑</span></div>
+      </div>
+      <div id="list-view">
+        <h2 id="result-count" aria-live="polite">London pubs</h2>
+        <ul id="pub-list"></ul>
+      </div>
+      <p class="note">Pub locations are sourced individually. <a href="https://www.openstreetmap.org/copyright">OpenStreetMap attribution</a></p>
+    </section>
+    <noscript>Enable JavaScript to browse pubs and calculate the sun’s position.</noscript>
+  </main>
+</body>
+</html>
